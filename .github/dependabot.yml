@@ -1,6 +1,13 @@
-# Dependabot keeps pinned GitHub Actions and Python dependencies current.
-# Actions are pinned to SHAs in the workflows (supply-chain hardening);
-# Dependabot opens PRs to bump those SHAs.
+# Dependabot keeps pinned GitHub Actions, Python dependencies and Docker base
+# images current. Actions are pinned to SHAs in the workflows; Dependabot opens
+# PRs to bump those SHAs.
+#
+# Cooldown (2026-12-11): `default-days: 7` withholds a version from VERSION
+# updates until it is a week old. GitHub already defaults to 3 days, so this is
+# a deliberate raise, not a gap being closed — a base image rebuilt on a fresh
+# digest is exactly the Checkmarx-KICS/trivy shape, and 7 days matches the 7-day
+# `min-release-age` the English for Work app runs in `.npmrc`. Security updates
+# bypass cooldown by design, so CVE fixes are not delayed.
 version: 2
 updates:
   - package-ecosystem: "github-actions"
@@ -8,6 +15,8 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "github-actions"
@@ -18,6 +27,8 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "python"
@@ -34,6 +45,8 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    cooldown:
+      default-days: 7
     labels:
       - "dependencies"
       - "docker"
