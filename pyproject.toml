@@ -26,7 +26,6 @@ dependencies = [
     "pydantic>=2.10.0",
     "pydantic-settings>=2.14.2",  # 2.14.0 had GHSA-4xgf-cpjx-pc3j
     "httpx>=0.28.0",
-    "orjson>=3.10.0",
     "regex>=2024.11.0",
     "structlog>=24.4.0",
     "python-dateutil>=2.9.0",
