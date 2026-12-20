@@ -8,6 +8,16 @@
 # surfaces it.
 services:
   neuralguard:
+    # The layers this override turns on are not free: the semantic layer loads the
+    # multilingual-e5-base ONNX model (~1.1 GB resident) and the judge holds a
+    # model client. The base compose caps the container at 1g, which this file
+    # then exceeds — a `docker compose up` from a clean checkout crash-looped with
+    # exit 137 (OOMKilled) before this limit was raised. Keep the override's
+    # requirement and the limit that satisfies it together.
+    deploy:
+      resources:
+        limits:
+          memory: 3g
     environment:
       NEURALGUARD_SCANNER_SEMANTIC_ENABLED: "true"
       NEURALGUARD_SCANNER_JUDGE_ENABLED: "true"

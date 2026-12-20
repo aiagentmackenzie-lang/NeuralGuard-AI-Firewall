@@ -213,6 +213,24 @@ curl -X POST http://localhost:8000/v1/evaluate \
 > `NEURALGUARD_AUTH_API_KEYS` in `.env`, and `tenant_id` must match the
 > tenant that key is bound to (`|demo` above). A mismatch returns `401`/`403`.
 
+> **Memory: the full-suite stack needs ~3 GB free.** `docker compose` auto-loads
+> the checked-in `docker-compose.override.yml`, which turns on the semantic
+> layer (the multilingual-e5-base ONNX model, ~1.1 GB resident) and the
+> LLM-as-Judge. The override raises the container limit to 3 GB to match; on a
+> host or VM with less headroom the container exits **137 (OOMKilled)** and
+> crash-loops. Two ways out:
+>
+> - give the VM the RAM — e.g. `colima start --memory 6` — with ~3 GB free inside it; or
+> - run the base profile only, with the heavy layers explicitly off. It fits in
+>   1 GB and keeps structural + pattern (the two layers that always run):
+>   `NEURALGUARD_SCANNER_SEMANTIC_ENABLED=false NEURALGUARD_SCANNER_JUDGE_ENABLED=false docker compose -f docker-compose.yml up -d`.
+>   Leaving either one `true` in `.env` puts a >1 GB model inside the base 1 GB
+>   limit, so it OOMs the same way.
+>
+> `/v1/health` reports which scanners are actually live under
+> `scanners.{structural,pattern,semantic,judge,agent_guardian}` — check it before
+> demoing a layer, because a layer that is off reports `false`, not an error.
+
 ---
 
 ## API tour
